@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, Calendar, ExternalLink, Tag } from "lucide-react";
-import { getAllBlogSlugs, getBlogPostBySlug, type BlogPost } from "@/utils/content";
+import { getAllBlogSlugs, getBlogPostBySlug, getRelatedBlogPosts } from "@/utils/content";
 import { products } from "@/lib/products";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -77,9 +77,7 @@ export default async function BlogPostPage({
 
   const canonical = absoluteUrl(`/blog/${post.slug}`);
   const modified = post.updated ?? post.date;
-  const related = post.related
-    .map((relatedSlug) => getBlogPostBySlug(relatedSlug))
-    .filter((item): item is BlogPost => item !== null);
+  const relatedPosts = getRelatedBlogPosts(post, 3);
   const linkedProducts = post.relatedProducts.flatMap((id) => {
     const product = products.find((item) => item.id === id);
     return product ? [product] : [];
@@ -193,30 +191,6 @@ export default async function BlogPostPage({
                 </section>
               ) : null}
 
-              {related.length > 0 ? (
-                <section aria-labelledby="related-heading" className="mt-12">
-                  <h2
-                    id="related-heading"
-                    className="text-2xl font-semibold tracking-tight text-white"
-                  >
-                    Related reading
-                  </h2>
-                  <ul className="mt-4 list-disc space-y-3 pl-5 text-neutral-300">
-                    {related.map((item) => (
-                      <li key={item.slug}>
-                        <Link
-                          href={`/blog/${item.slug}`}
-                          className="text-indigo-300 underline underline-offset-2"
-                        >
-                          {item.title}
-                        </Link>
-                        <span className="text-neutral-400">. {item.summary}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              ) : null}
-
               <section aria-labelledby="products-heading" className="mt-12">
                 <h2
                   id="products-heading"
@@ -251,6 +225,28 @@ export default async function BlogPostPage({
                     ))}
                   </ul>
                 ) : null}
+              </section>
+
+              <section aria-labelledby="related-posts-heading" className="mt-12">
+                <h2
+                  id="related-posts-heading"
+                  className="text-2xl font-semibold tracking-tight text-white"
+                >
+                  Related posts
+                </h2>
+                <ul className="mt-4 list-disc space-y-3 pl-5 text-neutral-300">
+                  {relatedPosts.map((item) => (
+                    <li key={item.slug}>
+                      <a
+                        href={`/blog/${item.slug}`}
+                        className="text-indigo-300 underline underline-offset-2"
+                      >
+                        {item.title}
+                      </a>
+                      <span className="text-neutral-400">. {item.summary}</span>
+                    </li>
+                  ))}
+                </ul>
               </section>
             </article>
 
