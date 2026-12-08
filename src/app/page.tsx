@@ -94,14 +94,14 @@ export default function HomePage() {
           </p>
           <ul className="mt-10 divide-y divide-white/10 border-y border-white/10">
             {posts.map((post) => (
-              <li key={post.slug}>
-                <Link
-                  href={`/blog/${post.slug}`}
-                  className="group flex flex-col gap-1 py-5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-8"
-                >
-                  <span className="text-base font-medium text-white group-hover:text-blue-400">
+              <li key={post.slug} className="py-5">
+                <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-8">
+                  <a
+                    href={`/blog/${post.slug}`}
+                    className="text-base font-medium text-white hover:text-blue-400"
+                  >
                     {post.title}
-                  </span>
+                  </a>
                   <time
                     dateTime={post.date}
                     className="text-sm text-neutral-500 sm:shrink-0"
@@ -113,7 +113,10 @@ export default function HomePage() {
                       timeZone: "UTC",
                     })}
                   </time>
-                </Link>
+                </div>
+                <p className="mt-1 max-w-3xl text-sm leading-relaxed text-neutral-400">
+                  {post.summary}
+                </p>
               </li>
             ))}
           </ul>

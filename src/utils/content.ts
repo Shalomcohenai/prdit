@@ -94,6 +94,52 @@ export function getAllBlogSlugs(): string[] {
   return getAllBlogPosts().map((p) => p.slug);
 }
 
+function normalizeTopic(value: string): string {
+  return value.toLowerCase().replace(/[^a-z0-9]+/g, "");
+}
+
+// Author-listed related slugs, then the same category, then the same product, then recency.
+export function getRelatedBlogPosts(post: BlogPost, limit = 3): BlogPost[] {
+  const others = getAllBlogPosts().filter((item) => item.slug !== post.slug);
+  const bySlug = new Map(others.map((item) => [item.slug, item]));
+  const picked: BlogPost[] = [];
+  const seen = new Set<string>();
+
+  const take = (item: BlogPost | undefined) => {
+    if (!item || seen.has(item.slug) || picked.length >= limit) return;
+    seen.add(item.slug);
+    picked.push(item);
+  };
+
+  for (const slug of post.related) take(bySlug.get(slug));
+
+  const topic = normalizeTopic(post.category);
+  if (topic) {
+    for (const item of others) {
+      if (normalizeTopic(item.category) === topic) take(item);
+    }
+  }
+
+  for (const item of others) {
+    if (item.targetProductCTA === post.targetProductCTA) take(item);
+  }
+
+  for (const item of others) take(item);
+
+  return picked;
+}
+
+/** Posts whose product topic matches `productId`, newest first, CTA matches before looser mentions. */
+export function getBlogPostsForProduct(productId: string, limit = 2): BlogPost[] {
+  const posts = getAllBlogPosts();
+  const primary = posts.filter((post) => post.targetProductCTA === productId);
+  const mentioned = posts.filter(
+    (post) =>
+      post.targetProductCTA !== productId && post.relatedProducts.includes(productId)
+  );
+  return [...primary, ...mentioned].slice(0, limit);
+}
+
 // ---------------------------------------------------------------------------
 // News helpers
 // ---------------------------------------------------------------------------
